@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask AI · Personal Finance Insight Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f9d76">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finance Insight">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="insights">
+  <div id="shell"></div>
+  <main id="page-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Ask AI</h1>
+        <p class="page-subtitle">Plain-language answers based on your own numbers.</p>
+      </div>
+    </header>
+
+    <div class="chat-grid">
+      <section class="card">
+        <div class="card__head">
+          <div><h2 class="card__title">Ask a question</h2><p class="card__hint">Choose the period to analyse</p></div>
+        </div>
+        <div class="form-row" style="margin-bottom:10px">
+          <div class="field"><label for="insightStart">Period start</label><input id="insightStart" type="date"></div>
+          <div class="field"><label for="insightEnd">Period end</label><input id="insightEnd" type="date"></div>
+        </div>
+        <div class="quick-questions" id="quickQuestions" aria-label="Suggested questions">
+          <button class="chip" type="button">Explain my spending this month</button>
+          <button class="chip" type="button">Compare this month to last month</button>
+          <button class="chip" type="button">Which categories am I overspending in?</button>
+          <button class="chip" type="button">How can I save more?</button>
+        </div>
+        <div class="chat__messages" id="chatMessages" aria-live="polite"></div>
+        <div class="chat__composer" style="margin-top:14px">
+          <div class="field">
+            <label for="insightQuestion">Your question</label>
+            <textarea id="insightQuestion" maxlength="500" placeholder="Why did I spend more this month?"></textarea>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <button class="btn" id="askButton" type="button">Ask AI</button>
+            <span class="hint" id="charCount">0 / 500</span>
+          </div>
+          <p class="disclaimer">AI answers are for guidance only and are not financial, investment, tax, or legal advice.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card__head">
+          <div><h2 class="card__title">History</h2><p class="card__hint">Your saved questions and answers</p></div>
+          <button class="link-button link-button--danger" id="clearHistory" type="button">Clear all</button>
+        </div>
+        <div id="insightHistory" class="list"></div>
+      </section>
+    </div>
+  </main>
+  <div id="toast-root" aria-live="polite"></div>
+  <!-- Supabase first: all app scripts use the global supabaseClient; paths stay relative. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Route guard: content stays hidden until the session check finishes.
+    requireAuth().catch((error) => console.error('Auth check failed:', error));
+  </script>
+  <script src="js/insights.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

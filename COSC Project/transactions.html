@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transactions · Personal Finance Insight Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f9d76">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finance Insight">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="transactions">
+  <div id="shell"></div>
+  <main id="page-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Transactions</h1>
+        <p class="page-subtitle">Every income and expense, in one place.</p>
+      </div>
+      <button class="btn" id="addTransactionBtn" type="button">Add transaction</button>
+    </header>
+
+    <section class="card toolbar" aria-label="Transaction filters">
+      <div class="toolbar__grid">
+        <div class="field"><label for="filterFrom">From date</label><input id="filterFrom" type="date"></div>
+        <div class="field"><label for="filterTo">To date</label><input id="filterTo" type="date"></div>
+        <div class="field">
+          <label for="filterType">Type</label>
+          <select id="filterType"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option></select>
+        </div>
+        <div class="field"><label for="filterCategory">Category</label><select id="filterCategory"><option value="">All categories</option></select></div>
+        <div class="field"><label for="filterKeyword">Note contains</label><input id="filterKeyword" type="search" placeholder="Search notes"></div>
+        <div class="field">
+          <label for="filterSort">Sort by</label>
+          <select id="filterSort">
+            <option value="transaction_date:desc">Newest date</option>
+            <option value="transaction_date:asc">Oldest date</option>
+            <option value="amount_cents:desc">Highest amount</option>
+            <option value="amount_cents:asc">Lowest amount</option>
+          </select>
+        </div>
+        <button class="btn btn--ghost" id="clearFilters" type="button">Clear filters</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <div class="card__head">
+        <div><h2 class="card__title">All transactions</h2><p class="card__hint" id="transactionCount">Loading...</p></div>
+      </div>
+      <div class="table-wrap" id="transactionTable"></div>
+    </section>
+  </main>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <dialog class="modal" id="transactionModal">
+    <form id="transactionForm" novalidate>
+      <div class="modal__head">
+        <h2 id="modalTitle">Add transaction</h2>
+        <button class="icon-btn" id="closeModal" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label for="txType">Type</label>
+          <select id="txType"><option value="expense">Expense</option><option value="income">Income</option></select>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="txAmount">Amount</label><input id="txAmount" type="text" inputmode="decimal" placeholder="0.00" required></div>
+          <div class="field"><label for="txDate">Date</label><input id="txDate" type="date" required></div>
+        </div>
+        <div class="field"><label for="txCategory">Category</label><select id="txCategory" required></select></div>
+        <div class="field"><label for="txNote">Note (optional)</label><textarea id="txNote" rows="2" maxlength="200"></textarea></div>
+        <div class="ai-row">
+          <button class="btn btn--soft btn--sm" id="suggestCategoryBtn" type="button">Suggest category with AI</button>
+          <span class="ai-hint" id="aiCategoryHint" role="status"></span>
+        </div>
+        <p class="form-error" id="txError" role="alert"></p>
+      </div>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" id="cancelModal" type="button">Cancel</button>
+        <button class="btn" id="saveTransaction" type="submit">Save transaction</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Supabase first: all app scripts use the global supabaseClient; paths stay relative. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Route guard: content stays hidden until the session check finishes.
+    requireAuth().catch((error) => console.error('Auth check failed:', error));
+  </script>
+  <script src="js/transactions.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

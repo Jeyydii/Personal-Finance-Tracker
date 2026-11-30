@@ -1,0 +1,84 @@
+<!-- Delete this file before sharing or deploying. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supabase connection test · Personal Finance Insight Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f9d76">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finance Insight">
+  <style>
+    body { font: 15px/1.6 system-ui, sans-serif; color: #0f172a; background: #f8fafc; margin: 0; padding: 32px; }
+    main { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; }
+    h1 { font-size: 22px; margin-top: 0; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
+    li:last-child { border-bottom: 0; }
+    .ok { color: #15803d; }
+    .bad { color: #b91c1c; }
+    .hint { color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Supabase connection test</h1>
+    <p>Project URL in use: <code id="supabaseUrl"></code></p>
+    <p id="session" class="hint">Checking session...</p>
+    <ul id="results"><li class="hint">Testing tables...</li></ul>
+  </main>
+  <!-- Supabase first: all app scripts use the global supabaseClient; paths stay relative. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    // Session check plus count-only table queries (no row data is read).
+    (async () => {
+      const tables = ['profiles', 'categories', 'transactions', 'budgets', 'ai_insights'];
+      const sessionNode = document.getElementById('session');
+      const results = document.getElementById('results');
+      document.getElementById('supabaseUrl').textContent = SUPABASE_URL;
+      results.innerHTML = '';
+
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        const user = data.session?.user;
+        sessionNode.textContent = user
+          ? `✓ Session: logged in as ${user.email ?? user.id}`
+          : 'Session: no user logged in (table checks may be blocked by RLS).';
+        sessionNode.className = user ? 'ok' : 'hint';
+      } catch (error) {
+        sessionNode.textContent = `✗ Session check failed: ${error.message || error}`;
+        sessionNode.className = 'bad';
+      }
+
+      for (const table of tables) {
+        const item = document.createElement('li');
+        results.appendChild(item);
+        try {
+          const { error } = await supabaseClient.from(table).select('*', { head: true, count: 'exact' });
+          if (error) throw error;
+          item.textContent = `✓ ${table}: OK`;
+          item.className = 'ok';
+        } catch (error) {
+          const message = error.message || String(error);
+          item.textContent = `✗ ${table}: ${message}`;
+          item.className = 'bad';
+          if (/does not exist|could not find the table|42P01|PGRST205/i.test(message)) {
+            const hint = document.createElement('li');
+            hint.textContent = 'Run supabase/schema.sql in the Supabase SQL Editor';
+            hint.className = 'hint';
+            results.appendChild(hint);
+          }
+        }
+      }
+    })();
+  </script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

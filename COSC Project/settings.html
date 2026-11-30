@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · Personal Finance Insight Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f9d76">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finance Insight">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="settings">
+  <div id="shell"></div>
+  <main id="page-content">
+    <header class="page-header">
+      <div><h1 class="page-title">Settings</h1><p class="page-subtitle">Your profile and display preferences.</p></div>
+    </header>
+
+    <div class="grid two-col">
+      <section class="card">
+        <div class="card__head"><div><h2 class="card__title">Profile</h2><p class="card__hint">Used across the app and AI answers</p></div></div>
+        <form id="profileForm" class="grid" style="gap:14px" novalidate>
+          <div class="field"><label for="profileName">Full name</label><input id="profileName" type="text" maxlength="80"></div>
+          <div class="field">
+            <label for="profileCurrency">Currency</label>
+            <select id="profileCurrency">
+              <option value="USD">USD — US Dollar</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="GBP">GBP — British Pound</option>
+              <option value="PHP">PHP — Philippine Peso</option>
+              <option value="CAD">CAD — Canadian Dollar</option>
+              <option value="AUD">AUD — Australian Dollar</option>
+              <option value="INR">INR — Indian Rupee</option>
+            </select>
+          </div>
+          <p class="form-error" id="profileError" role="alert"></p>
+          <div><button class="btn" id="saveProfile" type="submit">Save changes</button></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card__head"><div><h2 class="card__title">Account</h2><p class="card__hint">Signed in session</p></div></div>
+        <div class="list">
+          <div class="list__item"><div class="list__main"><div class="list__title">Email</div><div class="list__sub" id="settingsEmail">—</div></div></div>
+          <div class="list__item"><div class="list__main"><div class="list__title">Appearance</div><div class="list__sub">Use the toggle in the top bar for light or dark mode.</div></div></div>
+          <div class="list__item"><div class="list__main"><div class="list__title">Security</div><div class="list__sub">Only the public anon key is stored in this frontend. Row Level Security protects every table.</div></div></div>
+          <div class="list__item">
+            <div class="list__main"><div class="list__title">Session</div><div class="list__sub">End your session on this device.</div></div>
+            <button class="btn btn--ghost btn--sm" id="settingsLogout" type="button">Log out</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px">
+      <div class="card__head"><div><h2 class="card__title">Change password</h2><p class="card__hint">Use at least 8 characters</p></div></div>
+      <form id="passwordForm" class="grid" style="max-width:420px;gap:14px" novalidate>
+        <div class="field">
+          <label for="newPassword">New password</label>
+          <div class="password-row">
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+            <button class="btn btn--ghost btn--sm" id="showNewPassword" type="button" aria-label="Show new password">Show</button>
+          </div>
+          <div class="strength" id="passwordStrength" aria-hidden="true">
+            <span class="strength__bar"></span><span class="strength__bar"></span><span class="strength__bar"></span><span class="strength__bar"></span>
+          </div>
+          <span class="strength__label" id="passwordStrengthLabel"></span>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm new password</label>
+          <div class="password-row">
+            <input id="confirmPassword" type="password" autocomplete="new-password" required>
+            <button class="btn btn--ghost btn--sm" id="showConfirmPassword" type="button" aria-label="Show confirm password">Show</button>
+          </div>
+        </div>
+        <p class="form-error" id="passwordError" role="alert"></p>
+        <div><button class="btn" id="changePassword" type="submit">Update password</button></div>
+      </form>
+    </section>
+  </main>
+  <div id="toast-root" aria-live="polite"></div>
+  <!-- Supabase first: all app scripts use the global supabaseClient; paths stay relative. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Route guard: content stays hidden until the session check finishes.
+    requireAuth().catch((error) => console.error('Auth check failed:', error));
+  </script>
+  <script src="js/settings.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
